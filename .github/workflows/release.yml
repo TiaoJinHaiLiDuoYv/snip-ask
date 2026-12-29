@@ -25,8 +25,29 @@ jobs:
             manifest.json background.js content.js content.css \
             options.html options.js unlock.js icons
 
+      - name: Extract release notes
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          node -e '
+            const fs = require("fs");
+            const ver = process.argv[1];
+            const lines = fs.readFileSync("CHANGELOG.md", "utf8").split("\n");
+            const start = lines.findIndex(l => l.trim() === "## " + ver);
+            let body = "详见 CHANGELOG.md";
+            if (start >= 0) {
+              let end = lines.length;
+              for (let i = start + 1; i < lines.length; i++) {
+                if (/^## /.test(lines[i])) { end = i; break; }
+              }
+              const text = lines.slice(start + 1, end).join("\n").trim();
+              if (text) body = text;
+            }
+            fs.writeFileSync("release-notes.md", body + "\n");
+            console.log(body);
+          ' "$VER"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: snip-ask-*.zip
-          generate_release_notes: true
+          body_path: release-notes.md

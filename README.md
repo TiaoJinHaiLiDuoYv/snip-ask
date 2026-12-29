@@ -2,6 +2,15 @@
 
 Edge / Chrome 浏览器扩展（Manifest V3）：在任意网页框选截图提问，支持流式回答、多轮对话、自动截屏追问、Markdown 渲染与一键复制答案。
 
+## 仓库地址
+
+| 平台 | 地址 | 说明 |
+|---|---|---|
+| GitHub | https://github.com/TiaoJinHaiLiDuoYv/snip-ask | 主仓库，打 tag 后自动打包发布 Release |
+| Gitee | https://gitee.com/qfrn/snip-ask | 同步镜像，适合国内访问，Release 附件手动上传 |
+
+两边代码同步，下载安装包任选其一即可。
+
 ## 功能
 
 - **框选截图提问**：按 `Alt+Q` 框选网页区域，直接问模型；也可以纯文字提问或拖入文件。

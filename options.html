@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>截图问答助手 · 设置</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 60px;
+    font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f4f6fb; color: #1c2030;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #6b7288; font-size: 13px; margin-bottom: 24px; }
+  .card {
+    background: #fff; border-radius: 14px; padding: 20px 22px; margin-bottom: 16px;
+    box-shadow: 0 2px 10px rgba(20,30,60,.06);
+  }
+  .card h2 { font-size: 14px; margin: 0 0 14px; color: #3a4159; font-weight: 600; }
+  label { display: block; font-size: 12px; color: #5a6178; margin-bottom: 5px; margin-top: 14px; }
+  label:first-of-type { margin-top: 0; }
+  input[type=text], input[type=password], input[type=number], select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid #dfe2ee; border-radius: 9px;
+    font-size: 13px; font-family: inherit; outline: none; background: #fbfcff; color: #1c2030;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #4f7cff; background: #fff; }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  .row { display: flex; gap: 14px; }
+  .row > div { flex: 1; }
+  .hint { font-size: 11px; color: #8a90a2; margin-top: 5px; line-height: 1.5; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .preset {
+    font-size: 12px; padding: 5px 11px; border-radius: 16px; cursor: pointer;
+    border: 1px solid #d9dff0; background: #fff; color: #4a5168;
+  }
+  .preset:hover { border-color: #4f7cff; color: #4f7cff; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; }
+  .check input { width: auto; margin: 0; }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; background: #fff;
+    border-top: 1px solid #e6e8f0; padding: 12px 20px; display: flex;
+    justify-content: center; gap: 12px; box-shadow: 0 -2px 12px rgba(20,30,60,.06);
+  }
+  button.primary {
+    background: linear-gradient(135deg,#4f7cff,#7c5cff); color: #fff; border: none;
+    padding: 10px 28px; border-radius: 9px; font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  button.ghost {
+    background: #fff; border: 1px solid #dfe2ee; color: #4a5168;
+    padding: 10px 20px; border-radius: 9px; font-size: 13px; cursor: pointer;
+  }
+  button.ghost:disabled { opacity: .55; cursor: default; }
+  .model-row { display: flex; gap: 8px; }
+  .model-row input { flex: 1; min-width: 0; }
+  .model-row button { padding: 8px 14px; white-space: nowrap; }
+  .hint a { color: #4f7cff; }
+  .saved {
+    position: fixed; right: 24px; bottom: 24px; background: #1f9d55; color: #fff;
+    padding: 9px 18px; border-radius: 9px; font-size: 13px; opacity: 0;
+    transition: opacity .25s; pointer-events: none;
+  }
+  .saved.show { opacity: 1; }
+  /* 参数说明折叠块 */
+  .tip { margin-bottom: 4px; }
+  .tip > summary {
+    cursor: pointer; font-size: 12px; color: #5a6178; list-style: none;
+    user-select: none; display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 0;
+  }
+  .tip > summary::-webkit-details-marker { display: none; }
+  .tip > summary::before {
+    content: '▸'; font-size: 9px; color: #9aa1b5; transition: transform .15s;
+  }
+  .tip[open] > summary::before { transform: rotate(90deg); }
+  .tip-q {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 13px; height: 13px; border-radius: 50%; background: #dfe2ee;
+    color: #6b7288; font-size: 9px; font-weight: 700;
+  }
+  .tip > summary:hover { color: #4f7cff; }
+  .tip > summary:hover .tip-q { background: #4f7cff; color: #fff; }
+  .tip-body {
+    font-size: 12px; line-height: 1.75; color: #4a5168; background: #f7f9ff;
+    border-left: 3px solid #4f7cff; padding: 10px 14px; border-radius: 0 8px 8px 0;
+    margin: 6px 0 8px;
+  }
+  .tip-body b { color: #2a3050; }
+  .tip-body code {
+    background: #e8ecf8; padding: 1px 5px; border-radius: 4px;
+    font-size: 11px; font-family: ui-monospace, Consolas, monospace;
+  }
+  /* 报错对照表 */
+  table.err {
+    width: 100%; border-collapse: collapse; font-size: 12px;
+  }
+  table.err th {
+    text-align: left; padding: 6px 8px; color: #6b7288; font-weight: 600;
+    border-bottom: 1px solid #e6e8f0; font-size: 11px;
+  }
+  table.err td {
+    padding: 6px 8px; border-bottom: 1px solid #f0f2f8; color: #4a5168;
+    vertical-align: top;
+  }
+  table.err tr:last-child td { border-bottom: none; }
+  table.err td:first-child {
+    font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #b02020;
+    white-space: nowrap;
+  }
+  table.err code {
+    background: #e8ecf8; padding: 1px 5px; border-radius: 4px;
+    font-size: 11px; font-family: ui-monospace, Consolas, monospace;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>截图问答助手</h1>
+  <div class="sub">自己配模型、多轮上下文、自动压缩、发文件</div>
+
+  <div class="card">
+    <h2>模型 API</h2>
+    <div class="presets">
+      <button class="preset" data-base="https://api.deepseek.com/v1" data-model="deepseek-flash">DeepSeek Flash</button>
+      <button class="preset" data-base="https://api.deepseek.com/v1" data-model="deepseek-v4-pro">DeepSeek Pro</button>
+      <button class="preset" data-base="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI</button>
+      <button class="preset" data-base="https://open.bigmodel.cn/api/paas/v4" data-model="glm-4v-flash">智谱 GLM-4V</button>
+      <button class="preset" data-base="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-vl-max">通义千问 VL</button>
+      <button class="preset" data-base="http://127.0.0.1:11434/v1" data-model="qwen2.5vl">本地 Ollama</button>
+    </div>
+    <details class="tip" style="margin-bottom:10px"><summary>Base URL 怎么填 <span class="tip-q">?</span></summary>
+      <div class="tip-body">
+        OpenAI 兼容接口地址，插件会自己在后面拼 <code>/chat/completions</code>。<br><br>
+        必须带版本后缀（<code>/v1</code> 或 <code>/v4</code>），末尾别加斜杠。<br><br>
+        <b>报 404</b> = 路径拼错了 ｜ <b>报 Failed to fetch</b> = 域名不通或本地服务没起。
+      </div>
+    </details>
+    <label>Base URL（以 /v1 结尾）</label>
+    <input type="text" id="apiBase" placeholder="https://api.deepseek.com/v1" />
+    <details class="tip" style="margin-top:12px"><summary>API Key <span class="tip-q">?</span></summary>
+      <div class="tip-body">
+        放在请求头 <code>Authorization: Bearer &lt;key&gt;</code> 里，只存你浏览器本地。<br><br>
+        各家前缀不同：OpenAI/DeepSeek 是 <code>sk-</code>，智谱是 <code>xxx.xxx</code> 格式。本地 Ollama 留空即可。<br><br>
+        <b>报 401</b> = key 无效 ｜ <b>报 429</b> = 额度用完或被限流。<br><br>
+        API Key 只保存在浏览器本地，不会写进插件源码；请勿把密钥提交到任何仓库。
+      </div>
+    </details>
+    <label style="margin-top:12px">API Key</label>
+    <input type="password" id="apiKey" placeholder="sk-..." />
+    <label>模型名</label>
+    <div class="model-row">
+      <input type="text" id="model" placeholder="deepseek-flash" />
+      <button class="ghost" type="button" id="fetchModels">拉取模型</button>
+    </div>
+    <select id="modelSelect" style="margin-top:8px; display:none"></select>
+    <div class="hint" id="modelHint">默认 DeepSeek（deepseek-flash）。填好 Base URL 和 API Key 后点「拉取模型」，可直接列出服务商提供的模型。</div>
+    <div class="hint">模型名以服务商官方页面为准：
+      <a href="https://platform.deepseek.com/" target="_blank" rel="noopener">DeepSeek 开放平台</a> ·
+      <a href="https://open.bigmodel.cn/" target="_blank" rel="noopener">智谱 BigModel</a> ·
+      <a href="https://bailian.console.aliyun.com/?tab=model" target="_blank" rel="noopener">通义千问（阿里云百炼）</a> ·
+      <a href="https://platform.kimi.com/" target="_blank" rel="noopener">Kimi 开放平台</a> ·
+      <a href="https://console.volcengine.com/ark/" target="_blank" rel="noopener">豆包（火山方舟）</a> ·
+      <a href="https://platform.minimax.cn/docs/guides/text-generation" target="_blank" rel="noopener">MiniMax 开放平台</a> ·
+      <a href="https://platform.stepfun.com/" target="_blank" rel="noopener">阶跃星辰开放平台</a> ·
+      <a href="https://hunyuan.tencent.com/" target="_blank" rel="noopener">腾讯混元</a> ·
+      <a href="https://openai.com/api/" target="_blank" rel="noopener">OpenAI API</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>答题模式预设</h2>
+    <div class="presets">
+      <button class="preset" data-mode="exam">选择题/填空（稳）</button>
+      <button class="preset" data-mode="code">代码题（长回复）</button>
+      <button class="preset" data-mode="quick">极速（只给答案）</button>
+      <button class="preset" data-mode="ocr">只识别不答题</button>
+    </div>
+    <div class="hint">点一下会把 temperature / max_tokens / 压缩参数 / system prompt 一起调成对应模式，再点保存。</div>
+  </div>
+
+  <div class="card">
+    <h2>思考模式</h2>
+    <div class="check">
+      <input type="checkbox" id="thinking" />
+      <label for="thinking" style="margin:0">开启思考模式（默认开，先输出思维链再作答）</label>
+    </div>
+    <details class="tip" style="margin-top:8px"><summary>思考模式是什么 <span class="tip-q">?</span></summary>
+      <div class="tip-body">
+        模型在给出最终答案前，先输出一段思维链。复杂题正确率明显更高，代价是慢、token 多。<br><br>
+        <b>deepseek-flash 默认就是开的</b>，effort 默认 high。<br><br>
+        ⚠ <b>思考模式不支持 temperature / presence_penalty / frequency_penalty</b>。
+        传了不会报错但也不生效 —— 插件开着思考时干脆不传 temperature。<br><br>
+        所以这个开关比 temperature 优先级高：开了思考，temperature 就形同虚设，答案依然稳定。
+      </div>
+    </details>
+    <div class="row" style="margin-top:14px">
+      <div>
+        <label>思考强度 reasoning_effort</label>
+        <select id="reasoningEffort">
+          <option value="low">low — 快，简单题够用</option>
+          <option value="high">high — 默认，推荐</option>
+          <option value="max">max — 最慢最稳，难题</option>
+        </select>
+        <div class="hint">minimal / medium / xhigh 会被映射到 low 或 high。</div>
+      </div>
+      <div>
+        <label>显示思考过程</label>
+        <div class="check" style="margin-top:8px">
+          <input type="checkbox" id="showReasoning" />
+          <label for="showReasoning" style="margin:0">气泡里折叠显示</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>回答参数</h2>
+    <div class="row">
+      <div>
+        <details class="tip"><summary>temperature <span class="tip-q">?</span></summary>
+          <div class="tip-body">
+            输出的随机性，0~2。<b>答题用 0.1</b>：几乎确定，同题同答。<br>
+            调到 0.7 以上每次答案都不一样，你没法判断哪个对。<br>
+            调到 0 某些模型会陷入重复循环，0.1 是安全折中。
+          </div>
+        </details>
+        <input type="number" id="temperature" step="0.1" min="0" max="2" />
+      </div>
+      <div>
+        <details class="tip"><summary>max_tokens <span class="tip-q">?</span></summary>
+          <div class="tip-body">
+            单次回复最大长度（token，中文约 1 字=1 token）。<br><br>
+            <b>官方取值范围 1 ~ 393216（384K）</b>。不设置时默认：非思考 8K / 思考 64K（effort=max 时 128K）。<br><br>
+            <b>这是上限不是目标</b>，填 131072 但只答一句话，也只花一句话的钱，所以本来就该往大填。<br><br>
+            ⚠ <b>唯一的代价</b>：官方判据是「输入 + max_tokens ≤ 窗口」。填满 384K 的话，
+            输入到约 660K（六成窗口）就会被网关拒绝，而不是接近上限才报错。
+            128K 是个平衡点，留 900K 以上给输入。<br><br>
+            另外思考模式下<b>思维链也算这个额度</b>，max effort 做难题时思考能吃掉几万 token。
+          </div>
+        </details>
+        <input type="number" id="maxTokens" min="256" max="393216" />
+      </div>
+    </div>
+    <details class="tip" style="margin-top:14px"><summary>system prompt 怎么写 <span class="tip-q">?</span></summary>
+      <div class="tip-body">
+        每次请求都带上的固定规则，排在所有对话最前。上面的预设按钮会直接覆盖它。<br><br>
+        <b>答题为什么必须强制格式</b>：不约束的话模型会先铺垫"这是一道关于…的题目，我们来看…"，答案藏在第三段，面板窗口小你得滚动找。<br><br>
+        几条实测有效的写法：<br>
+        • 写「不要寒暄」「直接作答」能省掉一半废话<br>
+        • 写「看不清就说看不清，不要猜」显著减少瞎编<br>
+        • 规则用 <code>1. 2. 3.</code> 编号，模型对编号的遵循度比散文高一截<br>
+        • 别超过 500 字，太长了模型会忽略后半部分
+      </div>
+    </details>
+    <label style="margin-top:14px">system prompt</label>
+    <textarea id="systemPrompt"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>上下文与压缩</h2>
+    <div class="hint" style="margin-bottom:12px">
+      模型本身<b>没有记忆</b>。所谓多轮对话，是每次把历史消息重新拼进去再发一遍。
+      对话越长每次请求越贵越慢，最终撞上窗口上限直接报错 —— 压缩就是解决这个的。
+    </div>
+    <div class="check">
+      <input type="checkbox" id="autoCompact" />
+      <label for="autoCompact" style="margin:0">自动压缩上下文（超过阈值时把历史压成摘要）</label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div>
+        <details class="tip"><summary>压缩阈值 <span class="tip-q">?</span></summary>
+          <div class="tip-body">
+            上下文占用到多少开始压缩。0.85 = 用到 85% 才压。<br><br>
+            <b>窗口是 1M 时可以用高阈值</b>：85% 还有 150K 余量，不会撞墙。<br>
+            高阈值的好处是保留更多原文，模型不会过早"失忆"。<br><br>
+            如果换了小窗口模型（8K/32K），要调低到 0.6 左右，否则来不及压缩就报
+            <code>context length exceeded</code>。
+          </div>
+        </details>
+        <input type="number" id="compactThreshold" step="0.05" min="0.3" max="0.95" />
+      </div>
+      <div>
+        <details class="tip"><summary>压缩目标 token 数 <span class="tip-q">?</span></summary>
+          <div class="tip-body">
+            压缩后摘要保留多长。<br><br>
+            • <b>8192 默认</b>，窗口 1M 时占比不到 1%，很划算<br>
+            • 2000 很省，但多轮追问后容易丢早期条件<br>
+            • 16384 适合长代码讨论，细节保留更多<br><br>
+            <b>别设太小</b>：摘要的价值是"不看原文也能接着聊"。
+            设 800 的话模型只记得一两句话，压缩等于清空，之前的努力全白费。<br><br>
+            压缩时<b>图片和文件引用一律丢弃</b>只留文字描述：一张截图约 800~1600 token，留几张就撑爆。
+          </div>
+        </details>
+        <input type="number" id="compactToTokens" min="500" max="65536" step="100" />
+      </div>
+    </div>
+    <details class="tip" style="margin-top:14px"><summary>模型上下文窗口 <span class="tip-q">?</span></summary>
+      <div class="tip-body">
+        告诉插件这个模型最多能装多少 token，用来算什么时候该压缩。<br><br>
+        <b>填大了</b>不会真的超，但该压缩时不压缩，最后被服务端拒绝。<br>
+        <b>填小了</b>会频繁误压缩，明明还有空间就丢了历史。<br><br>
+        DeepSeek V3 → 64000 ｜ GPT-4o → 128000<br>
+        glm-4v-flash → 8000 ｜ qwen-vl-max → 32000<br>
+        本地模型 → <code>ollama show 模型名</code> 看
+      </div>
+    </details>
+    <label style="margin-top:14px">模型上下文窗口（token）</label>
+    <input type="number" id="contextWindow" step="1000" min="4000" />
+  </div>
+
+  <div class="card">
+    <h2>自动截屏</h2>
+    <div class="check">
+      <input type="checkbox" id="autoSnip" />
+      <label for="autoSnip" style="margin:0">启用自动截屏（模型回答结束后自动截图再问）</label>
+    </div>
+    <details class="tip" style="margin-top:8px"><summary>怎么用 <span class="tip-q">?</span></summary>
+      <div class="tip-body">
+        点面板标题栏的 🎯 框一块区域（比如题目所在位置），确认后就会开始循环：<br>
+        <b>模型回答完 → 等 N 秒 → 自动截那块画面 → 再发给模型 → 再等 N 秒…</b><br><br>
+        适合盯着会变的画面：视频字幕、实时数据、滚动题目。<br><br>
+        ⚠ 每次循环都消耗一次请求，会自动累加 token。想停就点顶部「取消区域」或标题栏 🎯。<br>
+        可以设「最多自动截屏次数」兜底，防止挂机烧额度。
+      </div>
+    </details>
+    <div class="row" style="margin-top:14px">
+      <div>
+        <label>答完后等待秒数</label>
+        <input type="number" id="autoSnipDelay" min="1" max="600" step="1" />
+        <div class="hint">默认 7 秒。运行中也能在面板里改</div>
+      </div>
+      <div>
+        <label>最多自动截屏次数</label>
+        <input type="number" id="autoSnipMax" min="1" max="999" step="1" />
+        <div class="hint">默认 10 次。运行中可在面板里临时加次数</div>
+      </div>
+    </div>
+    <label style="margin-top:14px">自动截屏时问什么</label>
+    <textarea id="autoSnipPrompt" style="min-height:64px" placeholder="留空则用默认提示"></textarea>
+    <div class="hint">默认会问「这是我自动截取的画面，请说明现在的情况」。想让它按特定格式回答就写在这里。</div>
+  </div>
+
+  <div class="card">
+    <h2>数据</h2>
+    <div class="check">
+      <input type="checkbox" id="vision" />
+      <label for="vision" style="margin:0">允许发送图片（关闭后截图不会发给模型）</label>
+    </div>
+    <details class="tip" style="margin-top:8px"><summary>什么时候该关掉 <span class="tip-q">?</span></summary>
+      <div class="tip-body">
+        关掉后截图<b>不会发给模型</b>，只在本地保存和显示。<br><br>
+        适用：只想用文字问答、用的是纯文本模型、不想让截图离开本机。<br><br>
+        ⚠ 关掉后发截图模型收到的是空消息，<b>会答非所问</b>。这是给纯文本场景准备的，
+        不是隐私开关 —— 真要隐私就只能不上联网模型。
+      </div>
+    </details>
+    <label>文档解析方式</label>
+    <select id="docPurpose">
+      <option value="text_recognition">text_recognition — 只取文字（省 token）</option>
+      <option value="rich_layout_recognition">rich_layout_recognition — 文字+图表</option>
+    </select>
+    <div class="hint">只上传 PDF/Word/PPT/Excel 时用得上。带图表的文档选第二项，模型能读到图。</div>
+    <div class="row" style="margin-top:14px">
+      <div>
+        <label>保留最近会话数</label>
+        <input type="number" id="maxSessions" min="5" max="200" />
+        <div class="hint">超出后自动删最旧的。文字存 storage，图片单独存 IndexedDB。</div>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="ghost" id="clearAll" style="width:100%">清空全部会话</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>常见报错对照</h2>
+    <table class="err">
+      <tr><th>报错</th><th>原因</th><th>怎么办</th></tr>
+      <tr><td>API 401</td><td>key 错或过期</td><td>重新复制 key</td></tr>
+      <tr><td>API 404</td><td>Base URL 路径错</td><td>检查有没有漏 <code>/v1</code></td></tr>
+      <tr><td>API 429</td><td>限流或额度用完</td><td>等一会或换服务商</td></tr>
+      <tr><td>Failed to fetch</td><td>域名不通 / 本地服务没起</td><td>检查网络或 <code>ollama serve</code></td></tr>
+      <tr><td>context length exceeded</td><td>上下文超了</td><td>调小阈值，或换大窗口模型</td></tr>
+      <tr><td>回复截断在半句</td><td>max_tokens 太小</td><td>调到 131072</td></tr>
+      <tr><td>模型说看不到图</td><td>用了纯文本模型</td><td>换 vision 模型</td></tr>
+      <tr><td>当前页面不允许截图</td><td>在 edge:// 或扩展商店页</td><td>换普通网页</td></tr>
+      <tr><td>答非所问 / 串题</td><td>会话里混了多道题</td><td>答完一题点 🗑 清空</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="bar">
+  <button class="ghost" id="reset">恢复默认</button>
+  <button class="primary" id="save">保存</button>
+</div>
+<div class="saved" id="saved">已保存</div>
+
+<script src="options.js"></script>
+</body>
+</html>

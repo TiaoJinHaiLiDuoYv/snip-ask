@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check manifest version
+        run: |
+          node -e "const v=require('./manifest.json').version; console.log('manifest version:', v); if ('v'+v !== process.env.GITHUB_REF_NAME) { console.error('tag 与 manifest.json 版本不一致'); process.exit(1); }"
+
+      - name: Package extension
+        run: |
+          zip -r -X "sheti-${GITHUB_REF_NAME}.zip" \
+            manifest.json background.js content.js content.css \
+            options.html options.js unlock.js icons
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: sheti-*.zip
+          generate_release_notes: true

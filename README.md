@@ -99,7 +99,7 @@ icons/             扩展图标
 - 本地打包（只包含运行所需文件）：
 
 ```bash
-zip -r -X sheti-v$(node -p "require('./manifest.json').version").zip \
+zip -r -X snip-ask-v$(node -p "require('./manifest.json').version").zip \
   manifest.json background.js content.js content.css options.html options.js unlock.js icons
 ```
 

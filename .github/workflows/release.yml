@@ -21,12 +21,12 @@ jobs:
 
       - name: Package extension
         run: |
-          zip -r -X "sheti-${GITHUB_REF_NAME}.zip" \
+          zip -r -X "snip-ask-${GITHUB_REF_NAME}.zip" \
             manifest.json background.js content.js content.css \
             options.html options.js unlock.js icons
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: sheti-*.zip
+          files: snip-ask-*.zip
           generate_release_notes: true
